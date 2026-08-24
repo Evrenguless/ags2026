@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2026 AGS PDR Gelişmiş Sıralama & Senaryo Robotu</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .gradient-bg { background: linear-gradient(135deg, #090d16 0%, #111827 50%, #090d16 100%); }
+    input[type=number]::-webkit-inner-spin-button, 
+    input[type=number]::-webkit-outer-spin-button { 
+      -webkit-appearance: none; 
+      margin: 0; 
+    }
+  </style>
+</head>
+<body class="gradient-bg min-h-screen text-slate-100 p-3 md:p-8">
+
+  <!-- Header -->
+  <div class="max-w-7xl mx-auto text-center mb-8">
+    <div class="inline-flex items-center gap-2 bg-indigo-500/10 border border-indigo-500/30 text-indigo-400 text-xs md:text-sm font-semibold px-4 py-1.5 rounded-full mb-3 shadow-inner">
+      <span>🔬 Ders Ders Standart Sapma ($Z$-Skoru) & Serbest Senaryo Simülatörü</span>
+    </div>
+    <h1 class="text-3xl md:text-5xl font-black tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-blue-400 via-indigo-300 to-purple-400">
+      2026 AGS PDR Sıralama & Senaryo Robotu
+    </h1>
+    <p class="text-slate-400 text-xs md:text-sm mt-2 max-w-3xl mx-auto leading-relaxed">
+      MEB-AGS (80 Soru) ve ÖABT Rehberlik (50 Soru) netlerinizi girin; ders bazlı standart sapma getirilerini, benzer gerçek adayları ve ortalama değişim senaryolarını test edin.
+    </p>
+  </div>
+
+  <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8">
+    
+    <!-- SOL KOLON: FORM GİRİŞİ (5 Kolon) -->
+    <div class="lg:col-span-5 flex flex-col gap-5">
+      
+      <!-- MEB-AGS Kartı -->
+      <div class="bg-slate-900/90 backdrop-blur-xl border border-slate-800 rounded-2xl p-5 shadow-xl">
+        <div class="flex justify-between items-center mb-3 pb-2 border-b border-slate-800">
+          <h2 class="text-sm font-bold text-indigo-300 flex items-center gap-2">
+            <span>📚 MEB-AGS Testleri (80 Soru)</span>
+          </h2>
+          <span class="text-xs text-indigo-300 bg-indigo-950/90 border border-indigo-700/50 px-2.5 py-0.5 rounded-md font-bold" id="total-ags-net-badge">0.00 / 80 Net</span>
+        </div>
+        
+        <div class="grid grid-cols-1 gap-2 text-xs">
+          
+          <!-- Sözel -->
+          <div class="bg-slate-800/50 p-2.5 rounded-xl border border-slate-700/40 flex items-center justify-between gap-2">
+            <div class="w-1/2">
+              <span class="font-medium text-slate-200 block text-[13px]">Sözel Yetenek</span>
+              <span class="text-[10px] text-indigo-400">15 Soru (%18,75)</span>
+            </div>
+            <div class="flex items-center gap-1.5 w-1/2">
+              <input type="number" id="sozel-d" min="0" max="15" placeholder="D" class="w-14 bg-slate-950 border border-slate-700 rounded-lg p-1.5 text-center text-xs text-emerald-400 font-bold focus:border-indigo-500 outline-none" oninput="calcNets()">
+              <input type="number" id="sozel-y" min="0" max="15" placeholder="Y" class="w-14 bg-slate-950 border border-slate-700 rounded-lg p-1.5 text-center text-xs text-rose-400 font-bold focus:border-indigo-500 outline-none" oninput="calcNets()">
+              <span class="text-[11px] font-bold text-slate-300 w-12 text-right" id="net-sozel">0.0</span>
+            </div>
+          </div>
+
+          <!-- Sayısal -->
+          <div class="bg-slate-800/50 p-2.5 rounded-xl border border-slate-700/40 flex items-center justify-between gap-2">
+            <div class="w-1/2">
+              <span class="font-medium text-slate-200 block text-[13px]">Sayısal Yetenek</span>
+              <span class="text-[10px] text-indigo-400">15 Soru (%18,75)</span>
+            </div>
+            <div class="flex items-center gap-1.5 w-1/2">
+              <input type="number" id="sayisal-d" min="0" max="15" placeholder="D" class="w-14 bg-slate-950 border border-slate-700 rounded-lg p-1.5 text-center text-xs text-emerald-400 font-bold focus:border-indigo-500 outline-none" oninput="calcNets()">
+              <input type="number" id="sayisal-y" min="0" max="15" placeholder="Y" class="w-14 bg-slate-950 border border-slate-700 rounded-lg p-1.5 text-center text-xs text-rose-400 font-bold focus:border-indigo-500 outline-none" oninput="calcNets()">
+              <span class="text-[11px] font-bold text-slate-300 w-12 text-right" id="net-sayisal">0.0</span>
+            </div>
+          </div>
+
+          <!-- Tarih -->
+          <div class="bg-slate-800/50 p-2.5 rounded-xl border border-slate-700/40 flex items-center justify-between gap-2">
+            <div class="w-1/2">
+              <span class="font-medium text-slate-200 block text-[13px]">Tarih</span>
+              <span class="text-[10px] text-indigo-400">6 Soru (%7,5)</span>
+            </div>
+            <div class="flex items-center gap-1.5 w-1/2">
+              <input type="number" id="tarih-d" min="0" max="6" placeholder="D" class="w-14 bg-slate-950 border border-slate-700 rounded-lg p-1.5 text-center text-xs text-emerald-400 font-bold focus:border-indigo-500 outline-none" oninput="calcNets()">
+              <input type="number" id="tarih-y" min="0" max="6" placeholder="Y" class="w-14 bg-slate-950 border border-slate-700 rounded-lg p-1.5 text-center text-xs text-rose-400 font-bold focus:border-indigo-500 outline-none" oninput="calcNets()">
+              <span class="text-[11px] font-bold text-slate-300 w-12 text-right" id="net-tarih">0.0</span>
+            </div>
+          </div>
+
+          <!-- Coğrafya -->
+          <div class="bg-slate-800/50 p-2.5 rounded-xl border border-slate-700/40 flex items-center justify-between gap-2">
+            <div class="w-1/2">
+              <span class="font-medium text-slate-200 block text-[13px]">Türkiye Coğrafyası</span>
+              <span class="text-[10px] text-indigo-400">6 Soru (%7,5)</span>
+            </div>
+            <div class="flex items-center gap-1.5 w-1/2">
+              <input type="number" id="cografya-d" min="0" max="6" placeholder="D" class="w-14 bg-slate-950 border border-slate-700 rounded-lg p-1.5 text-center text-xs text-emerald-400 font-bold focus:border-indigo-500 outline-none" oninput="calcNets()">
+              <input type="number" id="cografya-y" min="0" max="6" placeholder="Y" class="w-14 bg-slate-950 border border-slate-700 rounded-lg p-1.5 text-center text-xs text-rose-400 font-bold focus:border-indigo-500 outline-none" oninput="calcNets()">
+              <span class="text-[11px] font-bold text-slate-300 w-12 text-right" id="net-cografya">0.0</span>
+            </div>
+          </div>
+
+          <!-- Eğitim Bilimleri & TMES -->
+          <div class="bg-slate-800/50 p-2.5 rounded-xl border border-slate-700/40 flex items-center justify-between gap-2">
+            <div class="w-1/2">
+              <span class="font-medium text-slate-200 block text-[13px]">Eğitim Bilimleri & TMES</span>
+              <span class="text-[10px] text-indigo-400">30 Soru (%37,5)</span>
+            </div>
+            <div class="flex items-center gap-1.5 w-1/2">
+              <input type="number" id="egitim-d" min="0" max="30" placeholder="D" class="w-14 bg-slate-950 border border-slate-700 rounded-lg p-1.5 text-center text-xs text-emerald-400 font-bold focus:border-indigo-500 outline-none" oninput="calcNets()">
+              <input type="number" id="egitim-y" min="0" max="30" placeholder="Y" class="w-14 bg-slate-950 border border-slate-700 rounded-lg p-1.5 text-center text-xs text-rose-400 font-bold focus:border-indigo-500 outline-none" oninput="calcNets()">
+              <span class="text-[11px] font-bold text-slate-300 w-12 text-right" id="net-egitim">0.0</span>
+            </div>
+          </div>
+
+          <!-- Mevzuat -->
+          <div class="bg-slate-800/50 p-2.5 rounded-xl border border-slate-700/40 flex items-center justify-between gap-2">
+            <div class="w-1/2">
+              <span class="font-medium text-slate-200 block text-[13px]">Mevzuat (ÖMK 7528)</span>
+              <span class="text-[10px] text-indigo-400">8 Soru (%10,0)</span>
+            </div>
+            <div class="flex items-center gap-1.5 w-1/2">
+              <input type="number" id="mevzuat-d" min="0" max="8" placeholder="D" class="w-14 bg-slate-950 border border-slate-700 rounded-lg p-1.5 text-center text-xs text-emerald-400 font-bold focus:border-indigo-500 outline-none" oninput="calcNets()">
+              <input type="number" id="mevzuat-y" min="0" max="8" placeholder="Y" class="w-14 bg-slate-950 border border-slate-700 rounded-lg p-1.5 text-center text-xs text-rose-400 font-bold focus:border-indigo-500 outline-none" oninput="calcNets()">
+              <span class="text-[11px] font-bold text-slate-300 w-12 text-right" id="net-mevzuat">0.0</span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ÖABT Rehberlik Kartı -->
+      <div class="bg-purple-950/30 border border-purple-800/50 rounded-2xl p-5 shadow-xl">
+        <div class="flex justify-between items-center mb-3 pb-2 border-b border-purple-800/50">
+          <h2 class="text-sm font-bold text-purple-300 flex items-center gap-2">
+            <span>🎯 ÖABT Rehberlik / PDR (50 Soru - %50)</span>
+          </h2>
+          <span class="text-xs text-purple-300 bg-purple-900/60 border border-purple-600/40 px-2.5 py-0.5 rounded-md font-bold" id="net-oabt">0.00 / 50 Net</span>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1 font-medium">Doğru Sayısı (Max 50)</label>
+            <input type="number" id="oabt-d" min="0" max="50" placeholder="0 - 50" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-emerald-400 font-bold focus:border-purple-500 outline-none" oninput="calcNets()">
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1 font-medium">Yanlış Sayısı (Max 50)</label>
+            <input type="number" id="oabt-y" min="0" max="50" placeholder="0 - 50" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-rose-400 font-bold focus:border-purple-500 outline-none" oninput="calcNets()">
+          </div>
+        </div>
+      </div>
+
+      <!-- Hesapla Butonu -->
+      <button onclick="calculateRanking()" class="w-full py-4 px-6 rounded-2xl font-bold text-white bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 shadow-xl shadow-indigo-900/40 transition-all duration-200 active:scale-[0.99] text-base tracking-wide flex items-center justify-center gap-2">
+        <span>🚀 Sıralama & Senaryoları Hesapla</span>
+      </button>
+
+    </div>
+
+    <!-- SAĞ KOLON: GELİŞMİŞ ANALİZ VE SENARYO MERKEZİ (7 Kolon) -->
+    <div class="lg:col-span-7 flex flex-col gap-5">
+      
+      <!-- Ana Sıralama Kartı -->
+      <div class="bg-gradient-to-br from-indigo-950/90 via-slate-900 to-slate-900 border border-indigo-500/40 rounded-2xl p-5 md:p-6 shadow-2xl relative overflow-hidden">
+        <div class="flex flex-wrap justify-between items-start gap-2 mb-2">
+          <span class="text-xs font-bold text-indigo-400 uppercase tracking-wider">Tahmini 2026 PDR Başarı Sırası</span>
+          <span class="text-xs font-bold px-3 py-1 rounded-full border" id="status-badge">Veriler Yükleniyor...</span>
+        </div>
+        
+        <div class="text-4xl md:text-6xl font-black text-white my-2 tracking-tight" id="result-rank-range">
+          -- - --
+        </div>
+        
+        <div class="grid grid-cols-3 gap-2 border-t border-slate-800/80 pt-3 mt-3 text-xs">
+          <div>
+            <span class="text-slate-400 block">Ders Bazlı P2-10:</span>
+            <span class="font-black text-emerald-400 text-base" id="result-p2-score">--</span>
+          </div>
+          <div>
+            <span class="text-slate-400 block">2025 Eşleşen Sıra:</span>
+            <span class="font-bold text-indigo-300 text-base" id="result-2025-rank">--</span>
+          </div>
+          <div>
+            <span class="text-slate-400 block">Yüzdelik Dilim:</span>
+            <span class="font-bold text-purple-300 text-base" id="percentile-label">%--</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 🎛️ ÖZEL SENARYO SİMÜLATÖRÜ (SERBEST KAYDIRICI - SLIDERS) -->
+      <div class="bg-slate-900/90 border border-indigo-500/30 rounded-2xl p-5 shadow-xl">
+        <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-800">
+          <h3 class="text-xs font-bold text-indigo-300 uppercase tracking-wider flex items-center gap-1.5">
+            <span>🎛️ Özel Senaryo Simülatörü (Canlı Kaydırıcı)</span>
+          </h3>
+          <span class="text-[10px] text-slate-400">Anlık $\pm 5$ Net Değişimi</span>
+        </div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+          
+          <!-- AGS Slider -->
+          <div class="bg-slate-950/70 p-3 rounded-xl border border-slate-800">
+            <div class="flex justify-between items-center mb-1.5">
+              <span class="text-slate-300 font-medium">AGS Ortalaması Değişimi:</span>
+              <span class="font-bold text-indigo-400 text-xs" id="slider-ags-val">0 Net (2025 ile Aynı)</span>
+            </div>
+            <input type="range" id="slider-ags" min="-5" max="5" value="0" step="1" class="w-full accent-indigo-500 cursor-pointer" oninput="runCustomSimulation()">
+            <div class="flex justify-between text-[10px] text-slate-500 mt-1">
+              <span>-5 (Çok Zorlaştı)</span>
+              <span>0 (Aynı)</span>
+              <span>+5 (Çok Kolaylaştı)</span>
+            </div>
+          </div>
+
+          <!-- ÖABT Slider -->
+          <div class="bg-slate-950/70 p-3 rounded-xl border border-slate-800">
+            <div class="flex justify-between items-center mb-1.5">
+              <span class="text-slate-300 font-medium">ÖABT Ortalaması Değişimi:</span>
+              <span class="font-bold text-purple-400 text-xs" id="slider-oabt-val">0 Net (2025 ile Aynı)</span>
+            </div>
+            <input type="range" id="slider-oabt" min="-5" max="5" value="0" step="1" class="w-full accent-purple-500 cursor-pointer" oninput="runCustomSimulation()">
+            <div class="flex justify-between text-[10px] text-slate-500 mt-1">
+              <span>-5 (Çok Zorlaştı)</span>
+              <span>0 (Aynı)</span>
+              <span>+5 (Çok Kolaylaştı)</span>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Simülasyon Sonuç Şeridi -->
+        <div class="mt-3.5 bg-gradient-to-r from-indigo-950/80 to-purple-950/80 border border-indigo-700/40 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div>
+            <span class="text-slate-300 font-medium block">Seçilen Senaryoda Tahmini Başarı Sıranız:</span>
+            <span class="text-[11px] text-slate-400" id="custom-sim-desc">Standart 2025 sınav zorluğu varsayılıyor.</span>
+          </div>
+          <div class="text-right">
+            <span class="text-xl md:text-2xl font-black text-emerald-400" id="custom-sim-rank">--. Sıra</span>
+            <span class="block text-[10px] text-indigo-300 font-semibold" id="custom-sim-score">Puan: --</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- DERS BAZLI STANDART SAPMA VE ETKİ KARNESİ -->
+      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 shadow-xl">
+        <h3 class="text-xs font-bold text-slate-300 uppercase tracking-wider mb-3 flex items-center justify-between">
+          <span>📊 Ders Dess Standart Sapma ve Etki Analizi</span>
+          <span class="text-[11px] text-indigo-400 font-normal">Türkiye Ortalamasına Göre Sapmanız ($Z$-Skoru)</span>
+        </h3>
+        
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs" id="subtest-cards-container">
+          <div class="p-2.5 bg-slate-950/60 border border-slate-800 rounded-xl">
+            <span class="text-slate-400 block text-[11px]">Sözel</span>
+            <span class="font-bold text-slate-200 block text-sm" id="z-sozel">--</span>
+            <span class="text-[10px] text-slate-500" id="stat-sozel">Bekleniyor</span>
+          </div>
+          <div class="p-2.5 bg-slate-950/60 border border-slate-800 rounded-xl">
+            <span class="text-slate-400 block text-[11px]">Sayısal</span>
+            <span class="font-bold text-slate-200 block text-sm" id="z-sayisal">--</span>
+            <span class="text-[10px] text-slate-500" id="stat-sayisal">Bekleniyor</span>
+          </div>
+          <div class="p-2.5 bg-slate-950/60 border border-slate-800 rounded-xl">
+            <span class="text-slate-400 block text-[11px]">Tarih</span>
+            <span class="font-bold text-slate-200 block text-sm" id="z-tarih">--</span>
+            <span class="text-[10px] text-slate-500" id="stat-tarih">Bekleniyor</span>
+          </div>
+          <div class="p-2.5 bg-slate-950/60 border border-slate-800 rounded-xl">
+            <span class="text-slate-400 block text-[11px]">Coğrafya</span>
+            <span class="font-bold text-slate-200 block text-sm" id="z-cografya">--</span>
+            <span class="text-[10px] text-slate-500" id="stat-cografya">Bekleniyor</span>
+          </div>
+          <div class="p-2.5 bg-slate-950/60 border border-slate-800 rounded-xl">
+            <span class="text-slate-400 block text-[11px]">Eğitim & TMES</span>
+            <span class="font-bold text-slate-200 block text-sm" id="z-egitim">--</span>
+            <span class="text-[10px] text-slate-500" id="stat-egitim">Bekleniyor</span>
+          </div>
+          <div class="p-2.5 bg-slate-950/60 border border-purple-900/40 rounded-xl bg-purple-950/20">
+            <span class="text-purple-300 block text-[11px] font-semibold">ÖABT PDR</span>
+            <span class="font-bold text-purple-200 block text-sm" id="z-oabt">--</span>
+            <span class="text-[10px] text-purple-400" id="stat-oabt">Bekleniyor</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- EN ÇOK BENZEYEN GERÇEK 2025 SONUÇ BELGELERİ -->
+      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 shadow-xl">
+        <h3 class="text-xs font-bold text-slate-300 uppercase tracking-wider mb-2 flex items-center gap-2">
+          <span>🎯 Ders Profilinize En Çok Benzeyen Gerçek 2025 Sonuçları</span>
+        </h3>
+        <p class="text-[11px] text-slate-400 mb-3">115 sonuç belgesi arasından ders ders en yakın net kombinasyonuna sahip gerçek adaylar:</p>
+
+        <div class="space-y-2" id="similar-candidates-list">
+          <div class="text-center py-4 text-xs text-slate-500">Netlerinizi girdikten sonra eşleşen gerçek adaylar burada listelenecektir.</div>
+        </div>
+      </div>
+
+      <!-- SENARYO MATRİSİ TABLOSU -->
+      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 shadow-xl">
+        <h3 class="text-xs font-bold text-slate-300 uppercase tracking-wider mb-2">🔮 2026 Ortalamalar Değiştiğinde Sıralamanız</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs border-collapse">
+            <thead>
+              <tr class="bg-slate-950/80 text-slate-400 border-b border-slate-800">
+                <th class="py-2 px-2.5 font-semibold">Senaryo</th>
+                <th class="py-2 px-2.5 font-semibold">AGS Durumu</th>
+                <th class="py-2 px-2.5 font-semibold">ÖABT Durumu</th>
+                <th class="py-2 px-2.5 font-semibold">Tahmini Puan</th>
+                <th class="py-2 px-2.5 font-semibold text-right">Olası Sıralama</th>
+              </tr>
+            </thead>
+            <tbody id="scenario-matrix-body" class="divide-y divide-slate-800/60 text-slate-300">
+              <tr>
+                <td colspan="5" class="py-3 text-center text-slate-500">Netlerinizi giriniz.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Çan Eğrisi & Dağılım Grafiği -->
+      <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 shadow-xl">
+        <div class="flex justify-between items-center mb-2">
+          <h3 class="text-xs font-bold text-slate-300 uppercase tracking-wider">📊 19.387 PDR Adayı Dağılım Grafiği</h3>
+          <span class="text-[11px] text-slate-400">19.387 Toplam PDR Adayı</span>
+        </div>
+        <div class="h-32">
+          <canvas id="distributionChart"></canvas>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- PDR KAMPUS TELİF YAZISI -->
+  <footer class="max-w-7xl mx-auto text-center mt-8 pt-4 border-t border-slate-800/50">
+    <p class="text-slate-500 text-xs md:text-sm tracking-wide">pdrkampus tüm hakları saklıdır &copy; 2025</p>
+  </footer>
+
+  <script>
+    // Veritabanı artık HTML içinde değil, dışarıdan yüklenecek.
+    let candidateDatabase = [];
+
+    // Ders Bazlı Türkiye Ortalamaları (mu) ve Standart Sapmaları (sigma) - 2025 PDR Evreni
+    const subtestStats = {
+      sozel:    { max: 15, weight: 0.1875, mu: 11.24, sigma: 2.09 },
+      sayisal:  { max: 15, weight: 0.1875, mu: 10.44, sigma: 2.98 },
+      tarih:    { max: 6,  weight: 0.0750, mu: 3.88,  sigma: 0.82 },
+      cografya: { max: 6,  weight: 0.0750, mu: 2.98,  sigma: 1.53 },
+      egitim:   { max: 30, weight: 0.3750, mu: 23.89, sigma: 3.49 },
+      mevzuat:  { max: 8,  weight: 0.1000, mu: 4.89,  sigma: 2.74 },
+      oabt:     { max: 50, weight: 1.0000, mu: 37.51, sigma: 6.82 }
+    };
+
+    let chartInstance = null;
+
+    // Harici JSON dosyasını yükleyen fonksiyon
+    async function loadDatabase() {
+      try {
+        const response = await fetch('veritabani.json');
+        if (!response.ok) throw new Error('Veritabanı bulunamadı');
+        candidateDatabase = await response.json();
+        document.getElementById('status-badge').innerText = "Netlerinizi Girin";
+        document.getElementById('status-badge').className = "text-xs font-bold px-3 py-1 rounded-full border bg-slate-800/50 border-slate-700 text-slate-300";
+      } catch (error) {
+        console.error("Veritabanı yükleme hatası:", error);
+        document.getElementById('status-badge').innerText = "Hata: Veri Bulunamadı!";
+        document.getElementById('status-badge').className = "text-xs font-bold px-3 py-1 rounded-full border bg-rose-500/20 border-rose-500/50 text-rose-300";
+      }
+    }
+
+    function getNet(dId, yId, maxQ) {
+      let d = parseFloat(document.getElementById(dId).value) || 0;
+      let y = parseFloat(document.getElementById(yId).value) || 0;
+      d = Math.min(maxQ, Math.max(0, d));
+      y = Math.min(maxQ - d, Math.max(0, y));
+      return Math.max(0, d - (y / 4));
+    }
+
+    function calcNets() {
+      const sozel = getNet('sozel-d', 'sozel-y', 15);
+      const sayisal = getNet('sayisal-d', 'sayisal-y', 15);
+      const tarih = getNet('tarih-d', 'tarih-y', 6);
+      const cografya = getNet('cografya-d', 'cografya-y', 6);
+      const egitim = getNet('egitim-d', 'egitim-y', 30);
+      const mevzuat = getNet('mevzuat-d', 'mevzuat-y', 8);
+      const oabt = getNet('oabt-d', 'oabt-y', 50);
+
+      document.getElementById('net-sozel').innerText = sozel.toFixed(2);
+      document.getElementById('net-sayisal').innerText = sayisal.toFixed(2);
+      document.getElementById('net-tarih').innerText = tarih.toFixed(2);
+      document.getElementById('net-cografya').innerText = cografya.toFixed(2);
+      document.getElementById('net-egitim').innerText = egitim.toFixed(2);
+      document.getElementById('net-mevzuat').innerText = mevzuat.toFixed(2);
+      document.getElementById('net-oabt').innerText = oabt.toFixed(2) + ' Net';
+
+      const totalAgs = sozel + sayisal + tarih + cografya + egitim + mevzuat;
+      document.getElementById('total-ags-net-badge').innerText = totalAgs.toFixed(2) + ' / 80 Net';
+    }
+
+    function computeZScore(net, stat) {
+      return (net - stat.mu) / stat.sigma;
+    }
+
+    function computeCustomShiftedScore(userNets, agsShift, oabtShift) {
+      const zSoz = (userNets.sozel - (subtestStats.sozel.mu + (agsShift * 0.1875))) / subtestStats.sozel.sigma;
+      const zMat = (userNets.sayisal - (subtestStats.sayisal.mu + (agsShift * 0.1875))) / subtestStats.sayisal.sigma;
+      const zTar = (userNets.tarih - (subtestStats.tarih.mu + (agsShift * 0.075))) / subtestStats.tarih.sigma;
+      const zCog = (userNets.cografya - (subtestStats.cografya.mu + (agsShift * 0.075))) / subtestStats.cografya.sigma;
+      const zEgt = (userNets.egitim - (subtestStats.egitim.mu + (agsShift * 0.375))) / subtestStats.egitim.sigma;
+      const zMev = (userNets.mevzuat - (subtestStats.mevzuat.mu + (agsShift * 0.10))) / subtestStats.mevzuat.sigma;
+      const zOabt = (userNets.oabt - (subtestStats.oabt.mu + oabtShift)) / subtestStats.oabt.sigma;
+
+      const agsStandardSum = (zSoz * 0.1875) + (zMat * 0.1875) + (zTar * 0.075) + 
+                             (zCog * 0.075) + (zEgt * 0.375) + (zMev * 0.10);
+      const compositeZ = (agsStandardSum * 0.50) + (zOabt * 0.50);
+
+      let calculatedScore = 74.68 + (compositeZ * 8.66);
+      return Math.min(100, Math.max(40, calculatedScore));
+    }
+
+    function scoreToRank(score) {
+      if (candidateDatabase.length === 0) return 0;
+      if (score >= candidateDatabase[0].score) {
+        return Math.max(1, Math.round(4 * Math.exp(-(score - candidateDatabase[0].score) / 1.8)));
+      } else if (score <= candidateDatabase[candidateDatabase.length - 1].score) {
+        const lastKnown = candidateDatabase[candidateDatabase.length - 1];
+        return Math.min(19387, Math.round(lastKnown.rank + (lastKnown.score - score) * 150));
+      } else {
+        for (let i = 0; i < candidateDatabase.length - 1; i++) {
+          if (score <= candidateDatabase[i].score && score >= candidateDatabase[i + 1].score) {
+            const ratio = (candidateDatabase[i].score - score) / (candidateDatabase[i].score - candidateDatabase[i + 1].score);
+            return Math.round(candidateDatabase[i].rank + ratio * (candidateDatabase[i + 1].rank - candidateDatabase[i].rank));
+          }
+        }
+      }
+      return 19387;
+    }
+
+    function calculateRanking() {
+      if (candidateDatabase.length === 0) {
+        alert("Veritabanı henüz yüklenmedi, lütfen birkaç saniye bekleyin.");
+        return;
+      }
+
+      const userNets = {
+        sozel: getNet('sozel-d', 'sozel-y', 15),
+        sayisal: getNet('sayisal-d', 'sayisal-y', 15),
+        tarih: getNet('tarih-d', 'tarih-y', 6),
+        cografya: getNet('cografya-d', 'cografya-y', 6),
+        egitim: getNet('egitim-d', 'egitim-y', 30),
+        mevzuat: getNet('mevzuat-d', 'mevzuat-y', 8),
+        oabt: getNet('oabt-d', 'oabt-y', 50)
+      };
+
+      const zScores = {
+        sozel: computeZScore(userNets.sozel, subtestStats.sozel),
+        sayisal: computeZScore(userNets.sayisal, subtestStats.sayisal),
+        tarih: computeZScore(userNets.tarih, subtestStats.tarih),
+        cografya: computeZScore(userNets.cografya, subtestStats.cografya),
+        egitim: computeZScore(userNets.egitim, subtestStats.egitim),
+        mevzuat: computeZScore(userNets.mevzuat, subtestStats.mevzuat),
+        oabt: computeZScore(userNets.oabt, subtestStats.oabt)
+      };
+
+      updateSubtestCard('sozel', zScores.sozel);
+      updateSubtestCard('sayisal', zScores.sayisal);
+      updateSubtestCard('tarih', zScores.tarih);
+      updateSubtestCard('cografya', zScores.cografya);
+      updateSubtestCard('egitim', zScores.egitim);
+      updateSubtestCard('oabt', zScores.oabt);
+
+      const baseScore = computeCustomShiftedScore(userNets, 0, 0);
+      const exactRank = scoreToRank(baseScore);
+
+      const candidatesWithDistance = candidateDatabase.map(cand => {
+        const tarDiff = (userNets.tarih / 6 - cand.tar / 10) * 6;
+        const cogDiff = (userNets.cografya / 6 - cand.cog / 8) * 6;
+        const egtDiff = (userNets.egitim / 30 - cand.egt / 24) * 30;
+        const dist = Math.sqrt(
+          Math.pow((userNets.sozel - cand.soz) * 1.0, 2) +
+          Math.pow((userNets.sayisal - cand.mat) * 1.0, 2) +
+          Math.pow(tarDiff * 1.5, 2) +
+          Math.pow(cogDiff * 1.5, 2) +
+          Math.pow(egtDiff * 0.8, 2) +
+          Math.pow((userNets.mevzuat - cand.mev) * 1.2, 2) +
+          Math.pow((userNets.oabt - cand.oabt) * 2.5, 2)
+        );
+        return { ...cand, distance: dist };
+      }).sort((a, b) => a.distance - b.distance);
+
+      renderSimilarCandidates(candidatesWithDistance.slice(0, 3));
+
+      const minRank = Math.max(1, Math.round(exactRank * 0.90));
+      const maxRank = Math.round(exactRank * 1.10);
+
+      document.getElementById('result-rank-range').innerText = `${minRank.toLocaleString('tr-TR')} - ${maxRank.toLocaleString('tr-TR')}`;
+      document.getElementById('result-p2-score').innerText = baseScore.toFixed(5);
+      document.getElementById('result-2025-rank').innerText = `${exactRank.toLocaleString('tr-TR')}. Sıra`;
+
+      const percentileVal = (exactRank / 19387) * 100;
+      const percentileText = percentileVal < 1 ? `İlk %1 (Zirve)` : `İlk %${percentileVal.toFixed(1)}`;
+      document.getElementById('percentile-label').innerText = percentileText;
+
+      const statusBadge = document.getElementById('status-badge');
+      if (exactRank <= 350) {
+        statusBadge.innerText = "🏆 Derece / Çok Güvenli Asil";
+        statusBadge.className = "text-xs font-bold px-3 py-1 rounded-full border bg-emerald-500/20 border-emerald-500/50 text-emerald-300";
+      } else if (exactRank <= 850) {
+        statusBadge.innerText = "🎯 Güvenli Atama / Akademi";
+        statusBadge.className = "text-xs font-bold px-3 py-1 rounded-full border bg-blue-500/20 border-blue-500/50 text-blue-300";
+      } else if (exactRank <= 1500) {
+        statusBadge.innerText = "⚠️ Kontenjan Sınır Bandı";
+        statusBadge.className = "text-xs font-bold px-3 py-1 rounded-full border bg-amber-500/20 border-amber-500/50 text-amber-300";
+      } else {
+        statusBadge.innerText = "🚨 Riskli Bölge";
+        statusBadge.className = "text-xs font-bold px-3 py-1 rounded-full border bg-rose-500/20 border-rose-500/50 text-rose-300";
+      }
+
+      renderScenarioMatrix(userNets);
+      runCustomSimulation();
+      updateChart(exactRank);
+    }
+
+    function updateSubtestCard(testKey, z) {
+      const zElem = document.getElementById(`z-${testKey}`);
+      const statElem = document.getElementById(`stat-${testKey}`);
+      if (!zElem || !statElem) return;
+
+      const sign = z >= 0 ? '+' : '';
+      zElem.innerText = `${sign}${z.toFixed(2)} σ`;
+
+      if (z >= 1.0) {
+        zElem.className = "font-black text-emerald-400 block text-sm";
+        statElem.innerText = "🔥 Çok Güçlü Getiri";
+        statElem.className = "text-[10px] text-emerald-400 font-semibold";
+      } else if (z >= 0.2) {
+        zElem.className = "font-bold text-indigo-300 block text-sm";
+        statElem.innerText = "👍 Ortalamanın Üstü";
+        statElem.className = "text-[10px] text-indigo-300";
+      } else if (z >= -0.3) {
+        zElem.className = "font-semibold text-slate-300 block text-sm";
+        statElem.innerText = "⚖️ Ortalama Civarı";
+        statElem.className = "text-[10px] text-slate-400";
+      } else {
+        zElem.className = "font-bold text-rose-400 block text-sm";
+        statElem.innerText = "🔻 Geriye Çekiyor";
+        statElem.className = "text-[10px] text-rose-400 font-medium";
+      }
+    }
+
+    function renderSimilarCandidates(similarList) {
+      const container = document.getElementById('similar-candidates-list');
+      container.innerHTML = '';
+
+      similarList.forEach((cand, idx) => {
+        const item = document.createElement('div');
+        item.className = "bg-slate-950/70 border border-slate-800 p-3 rounded-xl flex flex-wrap items-center justify-between gap-2 text-xs";
+        item.innerHTML = `
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-indigo-300">#${idx+1} Eşleşen Belge:</span>
+              <span class="bg-indigo-950 border border-indigo-700/50 text-indigo-200 px-2 py-0.5 rounded font-black text-xs">${cand.rank}. Sıra</span>
+              <span class="text-emerald-400 font-semibold">${cand.score.toFixed(3)} Puan</span>
+            </div>
+            <div class="text-[11px] text-slate-400 mt-1">
+              Sözel: <b class="text-slate-200">${cand.soz}</b> | Sayısal: <b class="text-slate-200">${cand.mat}</b> | Tarih: <b class="text-slate-200">${cand.tar}</b><span class="text-slate-600">/10</span> | Coğ: <b class="text-slate-200">${cand.cog}</b><span class="text-slate-600">/8</span> | Eğt: <b class="text-slate-200">${cand.egt}</b><span class="text-slate-600">/24</span> | Mev: <b class="text-slate-200">${cand.mev}</b> | ÖABT: <b class="text-purple-300">${cand.oabt} Net</b>
+            </div>
+            <div class="text-[9px] text-amber-500/70 mt-0.5">2025 gerçek soru sayısıyla (bu adayın sınavı); karşılaştırma başarı yüzdesi üzerinden yapıldı</div>
+          </div>
+          <span class="text-[10px] text-emerald-400 font-bold bg-emerald-950/80 px-2 py-1 rounded">Birebir Profil</span>
+        `;
+        container.appendChild(item);
+      });
+    }
+
+    function renderScenarioMatrix(userNets) {
+      const scenarios = [
+        { name: "🔵 2025 Referans (Gerçekçi)", agsShift: 0, oabtShift: 0, tag: "bg-indigo-900/40 text-indigo-300" },
+        { name: "🟢 AGS -2 Net Düştü (Zor Sınav)", agsShift: -2, oabtShift: 0, tag: "bg-emerald-950 text-emerald-300" },
+        { name: "🟢 AGS -5 Net Düştü (Çok Zor)", agsShift: -5, oabtShift: 0, tag: "bg-emerald-900/50 text-emerald-300 font-bold" },
+        { name: "🔴 ÖABT +2 Net Arttı (Yığılma)", agsShift: 0, oabtShift: 2, tag: "bg-amber-950 text-amber-300" },
+        { name: "🔴 ÖABT +5 Net Arttı (Aşırı Kolay)", agsShift: 0, oabtShift: 5, tag: "bg-rose-950 text-rose-300 font-bold" },
+        { name: "⚡ AGS -3 Zorlaştı / ÖABT +3 Kolaylaştı", agsShift: -3, oabtShift: 3, tag: "bg-purple-950 text-purple-300" },
+        { name: "🏆 İkisi Birden Zorlaştı (-3 AGS / -3 ÖABT)", agsShift: -3, oabtShift: -3, tag: "bg-emerald-900/80 text-emerald-200 font-bold" },
+        { name: "⚠️ İkisi Birden Kolaylaştı (+3 AGS / +3 ÖABT)", agsShift: 3, oabtShift: 3, tag: "bg-rose-900/80 text-rose-200 font-bold" }
+      ];
+
+      const tbody = document.getElementById('scenario-matrix-body');
+      tbody.innerHTML = '';
+
+      scenarios.forEach(sc => {
+        const scScore = computeCustomShiftedScore(userNets, sc.agsShift, sc.oabtShift);
+        const scRank = scoreToRank(scScore);
+
+        const agsLabel = sc.agsShift === 0 ? "0 (Aynı)" : (sc.agsShift < 0 ? `${Math.abs(sc.agsShift)} Net Düştü (Zor)` : `+${sc.agsShift} Net Arttı (Kolay)`);
+        const oabtLabel = sc.oabtShift === 0 ? "0 (Aynı)" : (sc.oabtShift > 0 ? `+${sc.oabtShift} Net Arttı (Kolay)` : `${Math.abs(sc.oabtShift)} Net Düştü (Zor)`);
+
+        const tr = document.createElement('tr');
+        tr.className = "hover:bg-slate-800/40 transition-colors";
+        tr.innerHTML = `
+          <td class="py-2 px-2.5 font-medium"><span class="px-2 py-0.5 rounded text-[11px] ${sc.tag}">${sc.name}</span></td>
+          <td class="py-2 px-2.5">${agsLabel}</td>
+          <td class="py-2 px-2.5">${oabtLabel}</td>
+          <td class="py-2 px-2.5 font-bold text-emerald-400">${scScore.toFixed(3)}</td>
+          <td class="py-2 px-2.5 font-black text-right text-indigo-300">${scRank.toLocaleString('tr-TR')}. Sıra</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function runCustomSimulation() {
+      const userNets = {
+        sozel: getNet('sozel-d', 'sozel-y', 15),
+        sayisal: getNet('sayisal-d', 'sayisal-y', 15),
+        tarih: getNet('tarih-d', 'tarih-y', 6),
+        cografya: getNet('cografya-d', 'cografya-y', 6),
+        egitim: getNet('egitim-d', 'egitim-y', 30),
+        mevzuat: getNet('mevzuat-d', 'mevzuat-y', 8),
+        oabt: getNet('oabt-d', 'oabt-y', 50)
+      };
+
+      const agsShift = parseInt(document.getElementById('slider-ags').value) || 0;
+      const oabtShift = parseInt(document.getElementById('slider-oabt').value) || 0;
+
+      document.getElementById('slider-ags-val').innerText = agsShift === 0 ? "0 Net (Aynı)" : (agsShift > 0 ? `+${agsShift} Net (Kolaylaştı)` : `${agsShift} Net (Zorlaştı)`);
+      document.getElementById('slider-oabt-val').innerText = oabtShift === 0 ? "0 Net (Aynı)" : (oabtShift > 0 ? `+${oabtShift} Net (Kolaylaştı)` : `${oabtShift} Net (Zorlaştı)`);
+
+      const simScore = computeCustomShiftedScore(userNets, agsShift, oabtShift);
+      const simRank = scoreToRank(simScore);
+
+      document.getElementById('custom-sim-rank').innerText = `${simRank.toLocaleString('tr-TR')}. Sıra`;
+      document.getElementById('custom-sim-score').innerText = `Puan: ${simScore.toFixed(3)}`;
+
+      let desc = "Standart 2025 sınav zorluğu varsayılıyor.";
+      if (agsShift < 0 && oabtShift <= 0) {
+        desc = "AGS zorlaştığı için yaptığınız netlerin ayırt ediciliği ve sıralamanız yükseldi.";
+      } else if (oabtShift > 0 && agsShift >= 0) {
+        desc = "ÖABT kolaylaşıp yığılma arttığı için aynı netlerle sıralamanız geriye düştü.";
+      } else if (agsShift < 0 && oabtShift > 0) {
+        desc = "AGS'deki avantaj ile ÖABT'deki yığılma birbirini dengeledi.";
+      }
+      document.getElementById('custom-sim-desc').innerText = desc;
+    }
+
+    function updateChart(userRank) {
+      const ctx = document.getElementById('distributionChart').getContext('2d');
+      
+      const labels = ['1-100', '100-500', '500-1K', '1K-2K', '2K-5K', '5K-10K', '10K-19K'];
+      const backgroundColors = labels.map((_, index) => {
+        const ranges = [100, 500, 1000, 2000, 5000, 10000, 19387];
+        const prev = index === 0 ? 0 : ranges[index - 1];
+        if (userRank > prev && userRank <= ranges[index]) {
+          return '#a855f7';
+        }
+        return '#334155';
+      });
+
+      if (chartInstance) {
+        chartInstance.destroy();
+      }
+
+      chartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: labels,
+          datasets: [{
+            label: 'Aday Yığılma Dağılımı',
+            data: [100, 400, 600, 1500, 4000, 7000, 5787],
+            backgroundColor: backgroundColors,
+            borderRadius: 6,
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: function(context) {
+                  return context.raw.toLocaleString('tr-TR') + ' Aday';
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              ticks: { color: '#94a3b8', font: { size: 10 } },
+              grid: { display: false }
+            },
+            y: {
+              ticks: { color: '#94a3b8', font: { size: 10 } },
+              grid: { color: '#1e293b' }
+            }
+          }
+        }
+      });
+    }
+
+    // Sayfa yüklendiğinde önce veritabanını çek, sonra hesaplamayı başlat
+    window.onload = async function() {
+      await loadDatabase();
+      calcNets();
+    };
+  </script>
+</body>
+</html>
